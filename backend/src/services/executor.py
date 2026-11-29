@@ -54,7 +54,11 @@ def verify_result(result):
     for row in result["rows"]:
         if not set(result_keys()).issubset(row) or row["sample_id"] in samples:
             raise ValueError("算法结果包含重复样本或缺少导出列。")
-        if not isinstance(row[chart], (float, int)) or not math.isfinite(row[chart]):
+        value = row[chart]
+        if value is None:
+            if row["decision"] != "暂缓放样":
+                raise ValueError("算法结果包含无效的图表数值。")
+        elif not isinstance(value, (float, int)) or not math.isfinite(value):
             raise ValueError("算法结果包含无效的图表数值。")
         samples.add(row["sample_id"])
     json.dumps(result, ensure_ascii=False, allow_nan=False)
